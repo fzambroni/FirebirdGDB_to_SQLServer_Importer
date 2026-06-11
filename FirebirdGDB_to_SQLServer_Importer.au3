@@ -4,7 +4,7 @@
 #AutoIt3Wrapper_UseUpx=n
 #AutoIt3Wrapper_UseX64=y
 #AutoIt3Wrapper_Res_Description=Firebird GDB to SQLServer Importer
-#AutoIt3Wrapper_Res_Fileversion=1.1.4.0
+#AutoIt3Wrapper_Res_Fileversion=1.1.4.1
 #AutoIt3Wrapper_Res_ProductName=Firebird GDB to SQLServer Importer
 #AutoIt3Wrapper_Res_ProductVersion=1.1.1.1
 #AutoIt3Wrapper_Res_CompanyName=Fabricio Zambroni
@@ -103,7 +103,7 @@ Sleep(300)
 
 ; Skip automatic update checks when running the .au3 directly from SciTE/dev mode.
 If Not StringInStr(StringLower(@ScriptName), ".au3") Then
-    _CheckGitHubUpdate()
+	_CheckGitHubUpdate()
 EndIf
 
 
@@ -153,7 +153,7 @@ Global $i = 0, $c = 0
 ; -----------------------------
 ; GUI
 ; -----------------------------
-Global $hGUI = GUICreate("Firebird GDB -> SQL Server Importer", 1040, 760, -1,-1)
+Global $hGUI = GUICreate("Firebird GDB -> SQL Server Importer", 1040, 760, -1, -1)
 
 GUICtrlSetData($Label_Percentage, "60%")
 GUICtrlSetData($Progress_Splash, 60)
@@ -238,7 +238,7 @@ Global $btnAbort = GUICtrlCreateButton("Abort", 900, 420, 100, 24)
 GUICtrlSetState($btnAbort, $GUI_DISABLE)
 
 Global $lblProgress = GUICtrlCreateLabel("Progress: 0%", 550, 458, 460, 18)
-Global $prgImport = GUICtrlCreateProgress(550, 478, 455, 18);, $PBS_MARQUEE)
+Global $prgImport = GUICtrlCreateProgress(550, 478, 455, 18) ;, $PBS_MARQUEE)
 GUICtrlSetData($prgImport, 0)
 
 Global $lblLogFileTitle = GUICtrlCreateLabel("Current log file:", 550, 503, 100, 18) ;, $SS_GRAYFRAME)
@@ -469,9 +469,21 @@ Func _OpenHelp()
 EndFunc   ;==>_OpenHelp
 
 Func _RequestAbort()
-	$g_bAbort = True
-	_Log("ABORT requested by user. Stopping as soon as possible...")
-	_Status("Status: Abort requested...")
+
+	If Not IsDeclared("iMsgBoxAnswer") Then Local $iMsgBoxAnswer
+	$iMsgBoxAnswer = MsgBox(262436, "Abort", "Are tou sure do you want to ABORT?", 0, $hGUI)
+	Select
+		Case $iMsgBoxAnswer = 6 ;Yes
+			$g_bAbort = True
+			_Log("ABORT requested by user. Stopping as soon as possible...")
+			_Status("Status: Abort requested...")
+
+		Case $iMsgBoxAnswer = 7 ;No
+
+	EndSelect
+
+
+
 EndFunc   ;==>_RequestAbort
 
 Func _ProcessGuiDuringRun()
