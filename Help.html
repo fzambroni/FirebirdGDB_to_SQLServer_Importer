@@ -320,7 +320,7 @@
         <div class="hero-copy">
           <span class="eyebrow">User Help</span>
           <h1>Firebird GDB to SQL Server Importer</h1>
-          <p class="subtitle">A practical guide for loading Firebird <code>.gdb</code> data into an existing SQL Server database, checking progress, exporting SQL scripts, and knowing what to do when something needs attention.</p>
+          <p class="subtitle">A practical guide for loading Firebird <code>.gdb</code> data into an existing SQL Server database quickly and safely: pre-flight check, fast batch load, live per-table status, SQL script export and troubleshooting.</p>
           <div class="hero-actions">
             <a class="button-link primary" href="#quick-start">Start with the import steps</a>
             <a class="button-link" href="#buttons">View button guide</a>
@@ -330,9 +330,9 @@
       </div>
       <div class="meta-strip">
         <div class="meta-item"><div class="meta-label">Application</div><div class="meta-value">GDB to SQL Server Importer</div></div>
-        <div class="meta-item"><div class="meta-label">Version reviewed</div><div class="meta-value">1.1.2.8</div></div>
+        <div class="meta-item"><div class="meta-label">Version reviewed</div><div class="meta-value">2.0.0.0</div></div>
         <div class="meta-item"><div class="meta-label">Audience</div><div class="meta-value">Migration and demo-data users</div></div>
-        <div class="meta-item"><div class="meta-label">Last updated</div><div class="meta-value">May 2026</div></div>
+        <div class="meta-item"><div class="meta-label">Last updated</div><div class="meta-value">December 2026</div></div>
       </div>
     </header>
 
@@ -345,7 +345,7 @@
         <a href="#screen-areas">4. Screen areas</a>
         <a href="#buttons">5. Button guide</a>
         <a href="#options">6. Import options</a>
-        <a href="#export">7. Export SQL scripts</a>
+        <a href="#export">7. Pre-flight and export</a>
         <a href="#progress-logs">8. Progress and logs</a>
         <a href="#results">9. Final messages</a>
         <a href="#blank-db">10. Blank SQL Server database</a>
@@ -406,17 +406,17 @@
 
         <section id="quick-start">
           <h2>3. Quick import flow</h2>
-          <p>Use this sequence for the normal import process. It is intentionally simple: connect, load tables, select, run, review.</p>
+          <p>Connect, load tables, tick what you need, check, run, review. The window is organised in numbered sections that follow exactly this order.</p>
           <div class="steps">
-            <div class="step"><div><div class="step-title">Select the source file</div><div>Click <span class="kbd">Browse...</span> and choose the Firebird <code>.gdb</code> file.</div></div></div>
-            <div class="step"><div><div class="step-title">Test the Firebird connection</div><div>Confirm the Firebird server, port, user, and password. Click <span class="kbd">Test Firebird Connection</span>.</div></div></div>
-            <div class="step"><div><div class="step-title">Enter the SQL Server target</div><div>Fill in the SQL Server name, database, authentication method, and target schema. The default schema is usually <code>dbo</code>.</div></div></div>
-            <div class="step"><div><div class="step-title">Test the SQL Server connection</div><div>Click <span class="kbd">Test SQL Server Connection</span>. Do not continue until it succeeds.</div></div></div>
-            <div class="step"><div><div class="step-title">Load the table list</div><div>Click <span class="kbd">1 - Load Table List</span>. The source tables appear in the table list.</div></div></div>
-            <div class="step"><div><div class="step-title">Select the tables</div><div>Click <span class="kbd">2 - Select All</span> for a full migration, or check only the tables you want.</div></div></div>
-            <div class="step"><div><div class="step-title">Review the options</div><div>For most Ortems imports, keep the default safe options unless you have a reason to change them.</div></div></div>
-            <div class="step"><div><div class="step-title">Run the import</div><div>Click <span class="kbd">3 - Run Import</span> and monitor the progress bar, status line, counters, and live log.</div></div></div>
-            <div class="step"><div><div class="step-title">Read the final message</div><div>At the end, review the result message and open the log if there are warnings, skipped rows, failed tables, or errors.</div></div></div>
+            <div class="step"><div><div class="step-title">Select the source file</div><div>Click <span class="kbd">Browse...</span> or simply <strong>drag and drop</strong> the <code>.gdb</code> file onto the window.</div></div></div>
+            <div class="step"><div><div class="step-title">Test the Firebird connection</div><div>Check server, port, user and password and click <span class="kbd">Test connection</span>. The round light turns green when it works.</div></div></div>
+            <div class="step"><div><div class="step-title">Enter the SQL Server target</div><div>Type the server name and click <span class="kbd">Test connection</span>: the <strong>Database</strong> list is filled automatically, just pick the target. The schema is usually <code>dbo</code>.</div></div></div>
+            <div class="step"><div><div class="step-title">Load the tables</div><div>Click <span class="kbd">Load tables</span>. Every source table appears with its row count. Use the filter box to narrow the list while typing.</div></div></div>
+            <div class="step"><div><div class="step-title">Tick the tables</div><div>Use <span class="kbd">All</span>, <span class="kbd">None</span>, <span class="kbd">Invert</span> or <span class="kbd">With data</span> (ticks only the tables that contain rows). Only the tables currently visible in the filter are affected.</div></div></div>
+            <div class="step"><div><div class="step-title">Review the options</div><div>For Ortems keep <em>Ortems safe mode</em> and <em>FK order</em> on. See section 6.</div></div></div>
+            <div class="step"><div><div class="step-title">Run the pre-flight check (recommended)</div><div>Click <span class="kbd">Pre-flight check</span>. Nothing is written; you get a table-by-table report of missing tables, missing columns, existing data and orphan work orders.</div></div></div>
+            <div class="step"><div><div class="step-title">Run the import</div><div>Click <span class="kbd">RUN IMPORT</span>. Follow the progress bar, speed, ETA and the Status column of each table.</div></div></div>
+            <div class="step"><div><div class="step-title">Read the result window</div><div>When the run ends a result window summarises tables, rows and errors. A per-table CSV summary is saved next to the log.</div></div></div>
           </div>
         </section>
 
@@ -425,11 +425,12 @@
           <table>
             <thead><tr><th>Area</th><th>Purpose</th><th>User tip</th></tr></thead>
             <tbody>
-              <tr><td>Source (Firebird)</td><td>Selects the <code>.gdb</code> file and Firebird connection settings.</td><td>Start here. The table list cannot be loaded until this connection works.</td></tr>
-              <tr><td>Target (SQL Server)</td><td>Defines where the data will be imported.</td><td>Make sure you are pointing to the right database, especially before using clear/reload options.</td></tr>
-              <tr><td>Tables to Import</td><td>Shows the available source tables and lets you choose what to process.</td><td>Use <span class="kbd">Select All</span> for a full move; otherwise select only the required tables.</td></tr>
-              <tr><td>Run</td><td>Contains import/export controls, progress, log location, and live messages.</td><td>During a run, most controls are disabled. Use <span class="kbd">Abort</span> only when you really need to stop.</td></tr>
-              <tr><td>Footer</td><td>Shows current status, error count, and warning count.</td><td>Warnings deserve review even when the final import says it completed.</td></tr>
+              <tr><td>1 Source (Firebird)</td><td>The <code>.gdb</code> file and Firebird connection settings.</td><td>Drag and drop the file here. The light next to <em>Test connection</em> shows the state.</td></tr>
+              <tr><td>2 Target (SQL Server)</td><td>Server, database list, authentication and schema.</td><td>Test the connection to fill the database list. Make sure you pick the right database before clearing anything.</td></tr>
+              <tr><td>3 Options</td><td>How the load behaves, including rows per INSERT and the error limit.</td><td>Defaults are tuned for Ortems.</td></tr>
+              <tr><td>4 Tables</td><td>Filterable list with <em>Table</em>, <em>Rows</em> and a live <em>Status</em> (Queued, Importing, Done, Skipped, FAILED).</td><td>Tables added automatically (parents, required Ortems tables) are ticked for you and logged.</td></tr>
+              <tr><td>5 Run</td><td>Run buttons, progress bar with speed and ETA, live log.</td><td>While a run is active the settings are locked; only <span class="kbd">Abort</span> stays available.</td></tr>
+              <tr><td>Footer</td><td>Current status, error counter against the limit, warning counter.</td><td>Warnings deserve a look even when the import completes.</td></tr>
             </tbody>
           </table>
         </section>
@@ -439,52 +440,62 @@
           <table>
             <thead><tr><th>Button</th><th>What it does</th><th>When to use it</th></tr></thead>
             <tbody>
-              <tr><td><span class="kbd">Browse...</span></td><td>Opens a file picker to select the source Firebird database.</td><td>Use it first, before testing the Firebird connection.</td></tr>
-              <tr><td><span class="kbd">Test Firebird Connection</span></td><td>Checks whether the application can reach and open the source <code>.gdb</code>.</td><td>Use it every time you change the source file or credentials.</td></tr>
-              <tr><td><span class="kbd">1 - Load Table List</span></td><td>Reads the source database and lists the available tables.</td><td>Use it after the Firebird connection succeeds.</td></tr>
-              <tr><td><span class="kbd">Test SQL Server Connection</span></td><td>Checks whether the application can connect to the SQL Server target.</td><td>Use it before importing or exporting scripts.</td></tr>
-              <tr><td><span class="kbd">2 - Select All</span></td><td>Checks every table in the table list.</td><td>Use it for a full migration or full export.</td></tr>
-              <tr><td><span class="kbd">Clear All</span></td><td>Unchecks every selected table.</td><td>Use it when you want to restart the table selection.</td></tr>
-              <tr><td><span class="kbd">3 - Run Import</span></td><td>Starts the import from Firebird into SQL Server.</td><td>Use it only after both connection tests are successful and the correct tables are selected.</td></tr>
-              <tr><td><span class="kbd">Export SQL Scripts</span></td><td>Creates SQL Server-compatible script files from the selected Firebird tables.</td><td>Use it when you need text-based scripts for review, backup, or manual execution.</td></tr>
-              <tr><td><span class="kbd">Abort</span></td><td>Requests the current import or export to stop as soon as possible.</td><td>Use it carefully. A stopped import may leave the target database incomplete.</td></tr>
-              <tr><td><span class="kbd">Help</span></td><td>Opens the user help document.</td><td>Use it when you need the workflow or button explanations.</td></tr>
-              <tr><td><span class="kbd">Clear Log</span></td><td>Clears the live log shown on screen.</td><td>Use it to clean the display. It does not replace reviewing the generated log file.</td></tr>
-              <tr><td><span class="kbd">Exit</span></td><td>Closes the application.</td><td>Use it after the import/export is complete and logs are reviewed.</td></tr>
+              <tr><td><span class="kbd">?</span></td><td>Opens this help.</td><td>Any time.</td></tr>
+              <tr><td><span class="kbd">Browse...</span></td><td>Opens a file picker for the Firebird database (or drop the file on the window).</td><td>First step.</td></tr>
+              <tr><td><span class="kbd">Test connection</span> (Firebird / SQL Server)</td><td>Opens a fresh connection and reports it with a green or red light. The SQL Server test also fills the database list and warns if the schema has no tables.</td><td>Every time you change a server, file or credential.</td></tr>
+              <tr><td><span class="kbd">Load tables</span></td><td>Reads the source tables and counts their rows.</td><td>After the Firebird connection works.</td></tr>
+              <tr><td><span class="kbd">All</span> / <span class="kbd">None</span> / <span class="kbd">Invert</span></td><td>Ticks, unticks or inverts the tables currently visible in the filter.</td><td>Quick selection.</td></tr>
+              <tr><td><span class="kbd">With data</span></td><td>Ticks only the visible tables that have at least one row.</td><td>Skips empty tables to save time.</td></tr>
+              <tr><td><span class="kbd">RUN IMPORT</span></td><td>Loads the ticked tables into SQL Server.</td><td>After the connection tests and, ideally, the pre-flight check.</td></tr>
+              <tr><td><span class="kbd">Pre-flight check</span></td><td>Read-only analysis of what the import would do (see section 7).</td><td>Before any important or first-time import.</td></tr>
+              <tr><td><span class="kbd">Export SQL scripts</span></td><td>Writes T-SQL scripts instead of loading SQL Server (see section 7).</td><td>When you need files for review or manual execution.</td></tr>
+              <tr><td><span class="kbd">Abort</span></td><td>Stops the current run as soon as possible.</td><td>Only when really needed; the target is then partial.</td></tr>
+              <tr><td><span class="kbd">Open log</span> / <span class="kbd">Clear</span></td><td>Opens the current log file / clears the on-screen log only.</td><td>Clear does not delete the log file.</td></tr>
+              <tr><td><span class="kbd">Open export folder</span> / <span class="kbd">Open last summary</span></td><td>Opens the latest SQL export folder / the per-table CSV summary of the latest import.</td><td>After an export or an import.</td></tr>
             </tbody>
           </table>
         </section>
 
         <section id="options">
           <h2>6. Import options</h2>
-          <p>These options change how the import behaves. When in doubt, use a test database first.</p>
+          <p>When in doubt, run first against a test database.</p>
           <table>
             <thead><tr><th>Option</th><th>Plain-English meaning</th><th>Recommended use</th></tr></thead>
             <tbody>
-              <tr><td>Clear selected tables before load</td><td>Deletes existing data from the selected target tables before importing.</td><td>Use for a clean reload. Back up the target first.</td></tr>
-              <tr><td>Skip duplicate PK rows in append mode</td><td>If a row already exists, the importer can skip it instead of stopping immediately.</td><td>Useful when appending data into a database that may already contain some records.</td></tr>
-              <tr><td>Order tables by SQL Server FK dependencies</td><td>Loads parent tables before dependent tables when the target database metadata allows it.</td><td>Keep enabled for Ortems imports.</td></tr>
-              <tr><td>Convert empty strings to NULL when target column is nullable</td><td>Treats blank values as empty database values when the target column allows it.</td><td>Usually safe and helpful for cleaner data.</td></tr>
-              <tr><td>Use safe fallback/default for NULL values in NOT NULL columns</td><td>Uses safe fallback values when the target field requires a value but the source is blank.</td><td>Use when loading Ortems datasets that may contain blanks in mandatory fields. Review the log.</td></tr>
-              <tr><td>Temporarily disable target table triggers during clear/load</td><td>Prevents target-side automation from running while bulk data is loaded.</td><td>Useful for full reloads where triggers may create side effects. Verify the final log.</td></tr>
-              <tr><td>Verbose mode</td><td>Writes detailed diagnostic information to the log file.</td><td>Turn on when troubleshooting. Leave off for normal faster runs.</td></tr>
-              <tr><td>Log Batch</td><td>Controls how often row progress is refreshed during long operations.</td><td>Keep the default <code>500</code> unless support asks for a different value.</td></tr>
+              <tr><td>Clear target tables before load</td><td>Deletes the existing rows of the selected tables (and their Ortems/FK parents) before importing. A confirmation is always asked.</td><td>For a clean reload.</td></tr>
+              <tr><td>Skip duplicate keys (append mode)</td><td>A row that already exists in the target is skipped instead of counted as an error. A duplicate-key message is only accepted as harmless when the row really exists.</td><td>Appending to a database that already has data.</td></tr>
+              <tr><td>Load parent tables before children (FK order)</td><td>Orders the tables using the SQL Server foreign keys.</td><td>Keep on for Ortems.</td></tr>
+              <tr><td>Convert empty text to NULL when allowed</td><td>Blank text becomes NULL when the target column accepts NULL.</td><td>Usually on.</td></tr>
+              <tr><td>Fill mandatory (NOT NULL) fields with safe values</td><td>Uses 0, an empty text or a low date when the source value is empty and the column does not accept NULL (or its default when it has one).</td><td>On for Ortems datasets; review warnings.</td></tr>
+              <tr><td>Disable target triggers while loading</td><td>Switches off the triggers of the loaded tables and switches them back on at the end, also after an abort.</td><td>Usually on for full reloads.</td></tr>
+              <tr><td>Ortems safe mode</td><td>Applies the Ortems rules: semantic table order, required parent tables, orphan work-order chains skipped (PL_0170), <code>B_DT</code> skipped (PL_0445), invalid <code>B_STOC</code> rows quarantined (PL_0451), effectivity dates of <code>E_OF_VER</code> resolved from the work order, missing <code>B_VER_ART</code> parent repaired, export date-format parameters repaired (PL_0439).</td><td>Keep on for Ortems databases.</td></tr>
+              <tr><td>Back up the target database before clearing</td><td>Creates a COPY_ONLY backup in the SQL Server default backup folder (on the server machine) before the clear.</td><td>On whenever <em>Clear</em> is on.</td></tr>
+              <tr><td>Validate foreign keys after the load</td><td>Runs <code>DBCC CHECKCONSTRAINTS</code> on the loaded tables and reports violations.</td><td>Recommended after big loads.</td></tr>
+              <tr><td>Verbose log</td><td>Writes every statement to the log file only (not to the screen). Slower.</td><td>For troubleshooting.</td></tr>
+              <tr><td>Remember the SQL Server password</td><td>Stores the SQL password in <code>Settings.ini</code>. Off by default.</td><td>Only on a personal, protected computer.</td></tr>
+              <tr><td>Rows per INSERT</td><td>How many rows are sent to SQL Server in one statement (1-1000). If a block is rejected it is retried row by row, so only the bad rows are reported.</td><td>Keep 500. Lower it only if a table with very large text/binary values is slow.</td></tr>
+              <tr><td>Max errors</td><td>The run stops automatically when this number of errors is reached.</td><td>Default 50.</td></tr>
             </tbody>
           </table>
-          <div class="callout"><strong>Practical default:</strong> for most controlled Ortems migrations, keep foreign-key ordering enabled and review the log at the end, even when the import succeeds.</div>
+          <div class="callout"><strong>Speed:</strong> version 2 sends hundreds of rows per round trip, reads Firebird in blocks and no longer touches the screen for every row, so loads are many times faster than before.</div>
+          <h3>Extra settings in Settings.ini</h3>
+          <ul>
+            <li><code>[Update] AutoCheck=0</code> disables the automatic update check at start.</li>
+            <li><code>[Ortems] QuarantineStockTokens=FORGED RING|PACKAGING</code> lists the words that mark invalid <code>B_STOC</code> rows (separated by <code>|</code>).</li>
+          </ul>
         </section>
 
         <section id="export">
-          <h2>7. Export SQL scripts</h2>
-          <p>The export feature creates SQL Server-compatible text scripts from the Firebird source tables. It does not import data into SQL Server; it only writes files.</p>
+          <h2>7. Pre-flight check and SQL export</h2>
+          <h3>Pre-flight check</h3>
+          <p>Reads both databases and writes nothing. The report lists, for every table that would be loaded (including parents and required Ortems tables added automatically): the source rows, the rows already in the target, and notes such as <em>not found in target</em>, <em>source columns not in target</em>, <em>mandatory target columns not in source</em> or <em>target already has data</em>. It also warns about work orders without phases and about the clear option. Use <span class="kbd">Copy</span> to paste the report into an e-mail.</p>
+          <h3>Export SQL scripts</h3>
+          <p>Writes SQL Server scripts instead of loading the database (no SQL Server connection is needed).</p>
           <div class="steps">
-            <div class="step"><div><div class="step-title">Select the source GDB</div><div>Choose the Firebird file and test the Firebird connection.</div></div></div>
-            <div class="step"><div><div class="step-title">Load and select tables</div><div>Load the table list and check the tables you want to export. If no tables are checked, the tool may export all source user tables.</div></div></div>
-            <div class="step"><div><div class="step-title">Click Export SQL Scripts</div><div>The application creates an export folder under <code>.\Export\</code>.</div></div></div>
-            <div class="step"><div><div class="step-title">Use the master script if needed</div><div>The generated folder includes a <code>00_RUN_ALL.sql</code> master file plus one script per table.</div></div></div>
-            <div class="step"><div><div class="step-title">Review the export log</div><div>The export log is saved under <code>.\log\export_YYYYMMDD_HHMMSS.log</code>.</div></div></div>
+            <div class="step"><div><div class="step-title">Select the source and the tables</div><div>If no table is ticked, all source tables are exported.</div></div></div>
+            <div class="step"><div><div class="step-title">Click Export SQL scripts</div><div>A folder is created under <code>.\Export\</code> with one script per table plus <code>00_RUN_ALL.sql</code>, a master file (run it in SQLCMD mode) that executes the tables in Ortems order.</div></div></div>
+            <div class="step"><div><div class="step-title">Run the scripts</div><div>Each script creates the table when missing and inserts the rows in blocks of <em>Rows per INSERT</em>.</div></div></div>
           </div>
-          <div class="callout"><strong>Good use case:</strong> use export when you need a readable transfer package, a reviewable SQL backup, or scripts that can be executed manually later.</div>
         </section>
 
         <section id="progress-logs">
@@ -493,37 +504,39 @@
             <div class="card">
               <h3>What you see on screen</h3>
               <ul>
-                <li>The progress bar shows overall advancement.</li>
-                <li>The progress label shows the active table and row counters when available.</li>
-                <li>The footer shows the current status, errors, and warnings.</li>
-                <li>The live log shows key messages while the process is running.</li>
+                <li>Progress bar with percentage, elapsed time, speed (rows/s) and ETA.</li>
+                <li>A <em>Status</em> for each table in the list, updated live.</li>
+                <li>Inserted / skipped counters and the error and warning counters in the footer.</li>
+                <li>A live log with the key messages (the file has the full detail).</li>
               </ul>
             </div>
             <div class="card">
               <h3>Where files are saved</h3>
               <ul>
-                <li>Import logs: <code>.\log\import_YYYYMMDD_HHMMSS.log</code></li>
-                <li>Export logs: <code>.\log\export_YYYYMMDD_HHMMSS.log</code></li>
+                <li>Import logs: <code>.\log\Import_YYYYMMDD_HHMMSS.log</code></li>
+                <li>Pre-flight and export logs: <code>.\log\Preflight_...</code> and <code>.\log\Export_...</code></li>
+                <li>Per-table summary: <code>.\log\Summary_YYYYMMDD_HHMMSS.csv</code> (open it in Excel)</li>
                 <li>SQL script exports: <code>.\Export\[GDBName]_YYYYMMDD_HHMMSS\</code></li>
               </ul>
             </div>
           </div>
-          <div class="callout warning"><strong>Keep failed-run logs.</strong> They are the fastest way to understand connection problems, missing tables, skipped rows, duplicate rows, and failed imports.</div>
+          <div class="callout"><strong>The computer stays awake</strong> while a run is active, so long loads are not interrupted by sleep.</div>
+          <div class="callout warning"><strong>Keep failed-run logs.</strong> A failed row is logged together with the values of that row.</div>
         </section>
 
         <section id="results">
-          <h2>9. Final messages</h2>
+          <h2>9. Result window</h2>
           <table>
-            <thead><tr><th>Message</th><th>Meaning</th><th>What to do</th></tr></thead>
+            <thead><tr><th>Headline</th><th>Meaning</th><th>What to do</th></tr></thead>
             <tbody>
-              <tr><td>Import completed successfully</td><td>No failed tables and no counted errors.</td><td>Review warnings if any are shown, then validate the target database.</td></tr>
-              <tr><td>Import completed with issues</td><td>The process ended, but some tables, rows, warnings, or errors need review.</td><td>Open the log before using the database or opening Ortems.</td></tr>
-              <tr><td>Import aborted</td><td>The user requested stop, or the process stopped before finishing.</td><td>Treat the target as partial. Correct the issue and rerun before using it.</td></tr>
-              <tr><td>Import failed</td><td>The import could not start or failed during a required step.</td><td>Read the message and log. Check source path, connections, permissions, and table selection.</td></tr>
-              <tr><td>Export completed successfully</td><td>The selected source tables were written to script files.</td><td>Open the export folder and review the master script if needed.</td></tr>
-              <tr><td>Export completed with issues</td><td>Some export items reported warnings or failed tables.</td><td>Review the export log before using the generated scripts.</td></tr>
+              <tr><td>Import completed</td><td>No failed table and no counted error.</td><td>Review warnings, then validate the database.</td></tr>
+              <tr><td>Import completed with issues</td><td>Some tables or rows failed or errors were counted.</td><td>Open the log before using the database or Ortems.</td></tr>
+              <tr><td>Import aborted</td><td>You pressed Abort or the maximum number of errors was reached.</td><td>The target is partial. Fix the cause and run again.</td></tr>
+              <tr><td>Import not started / stopped</td><td>A connection, selection or clear step failed before the load.</td><td>Read the message and the log.</td></tr>
+              <tr><td>Export completed (with issues)</td><td>The scripts were written (some tables reported problems).</td><td>Open the export folder and the log.</td></tr>
             </tbody>
           </table>
+          <p>The result window lists tables loaded, failed and skipped, rows inserted, duplicates skipped, rows that failed, orphan work-order rows skipped, <code>B_STOC</code> rows quarantined, effectivity dates set, and the log and CSV paths.</p>
         </section>
 
         <section id="blank-db">
@@ -546,9 +559,10 @@
             <tbody>
               <tr><td>Firebird connection fails</td><td>Wrong file path, server, port, credentials, or missing driver.</td><td>Confirm the <code>.gdb</code> path, Firebird service, ODBC driver, user, and password.</td></tr>
               <tr><td>SQL Server connection fails</td><td>Wrong server/database, authentication problem, network issue, or missing permissions.</td><td>Retype the server and database. Test Windows vs SQL Server authentication as appropriate.</td></tr>
-              <tr><td>No tables appear</td><td>The source connection did not succeed or the selected source does not contain user tables.</td><td>Test Firebird connection again, then click <span class="kbd">1 - Load Table List</span>.</td></tr>
+              <tr><td>No tables appear</td><td>The source connection did not succeed or the selected source does not contain user tables.</td><td>Test Firebird connection again, then click <span class="kbd">Load tables</span>.</td></tr>
               <tr><td>Import fails immediately</td><td>Missing source file, no selected tables, or target connection failure.</td><td>Read the final message and check the log path shown in the result.</td></tr>
-              <tr><td>Duplicate-row errors</td><td>The target database already contains matching rows.</td><td>Use a clean database reload or enable duplicate skipping only when append mode is intentional.</td></tr>
+              <tr><td>Duplicate-row errors</td><td>The target database already contains matching rows.</td><td>Use <em>Clear target tables before load</em> or enable <em>Skip duplicate keys</em> when appending is intentional.</td></tr>
+              <tr><td>Rows skipped as orphan work orders</td><td>A work order exists in <code>E_OF</code> without phases in <code>B_BT</code>; Ortems would stop with PL_0170.</td><td>This is intentional in safe mode. Correct the source data if those orders are needed.</td></tr>
               <tr><td>Foreign-key errors</td><td>Required parent data is missing or selected tables are incomplete.</td><td>Keep FK ordering enabled and include the related parent tables in the import.</td></tr>
               <tr><td>Warnings after success</td><td>The importer adjusted, skipped, or corrected data during the run.</td><td>Review the warning lines in the log before relying on the database.</td></tr>
               <tr><td>Ortems does not open after import</td><td>The target data may be incomplete or inconsistent.</td><td>Do not keep using that database. Review the latest import log and the Ortems startup message together.</td></tr>
@@ -565,7 +579,7 @@
             </div>
             <div class="card">
               <h3>Back up before reload</h3>
-              <p>Always back up the target database before using <strong>Clear selected tables before load</strong>.</p>
+              <p>Use <strong>Back up the target database before clearing</strong> or make your own backup before using <strong>Clear target tables before load</strong>.</p>
             </div>
             <div class="card">
               <h3>Do not ignore warnings</h3>
@@ -590,7 +604,7 @@
     </div>
 
     <footer class="footer">
-      Firebird GDB to SQL Server Importer - User Help - Version reviewed 1.1.2.8
+      Firebird GDB to SQL Server Importer - User Help - Version reviewed 2.0.0.0
     </footer>
   </div>
 </body>
